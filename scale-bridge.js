@@ -20,8 +20,18 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:4173',
   'http://localhost:5173',   // Vite dev server
   'http://127.0.0.1:5173',
+  'http://froyo.nextgensolu.com',   // hosted POS frontend
+  'https://froyo.nextgensolu.com',
   ...(process.env.EXTRA_ORIGINS ? process.env.EXTRA_ORIGINS.split(',').map(s => s.trim()) : [])
 ];
+// Chrome asks permission (via a preflight header) before a website may call a
+// program on this PC. Answer "yes" — the origin check below still applies.
+app.use((req, res, next) => {
+  if (req.headers['access-control-request-private-network']) {
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  }
+  next();
+});
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || ALLOWED_ORIGINS.includes(origin)) {
